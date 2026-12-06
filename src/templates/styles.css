@@ -75,7 +75,8 @@ code {
   border-radius: 0.4em;
 }
 
-pre code {
+pre code,
+pre code.sourceCode {
   display: block;
   padding: 1em;
   overflow-x: auto;
