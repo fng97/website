@@ -9,7 +9,7 @@ pub fn main(init: std.process.Init) !void {
     defer dir.close(io);
     var walker = try dir.walk(allocator);
 
-    var http_links = std.array_list.AlignedManaged([]const u8, null).init(allocator);
+    var http_links: std.ArrayList([]const u8) = .empty;
 
     // Go through html_dir one HTML file at a time.
     while (try walker.next(io)) |entry| switch (entry.kind) {
@@ -22,9 +22,9 @@ pub fn main(init: std.process.Init) !void {
             const link_prefix = "href=\""; // from href="
             const link_suffix = "\""; // to "
             var pos: usize = 0;
-            links: while (std.mem.indexOfPos(u8, content, pos, link_prefix)) |prefix_start| {
+            links: while (std.mem.findPos(u8, content, pos, link_prefix)) |prefix_start| {
                 const start_pos = prefix_start + link_prefix.len;
-                const end_pos = std.mem.indexOfPos(u8, content, start_pos, link_suffix).?;
+                const end_pos = std.mem.findPos(u8, content, start_pos, link_suffix).?;
                 pos = end_pos + link_suffix.len;
                 const link = content[start_pos..end_pos];
 
@@ -40,20 +40,21 @@ pub fn main(init: std.process.Init) !void {
 
                 const own_link_start = "https://francisco.wiki/";
                 if (std.mem.startsWith(u8, link, own_link_start)) {
-                    try check_relative_path(io, dir, link[own_link_start.len..]); // check as path
+                    try checkRelativePath(io, dir, link[own_link_start.len..]); // check as path
                     continue;
                 }
 
                 // If it starts with HTTP, we'll see if we get a 200 back. Otherwise, we assume it's
                 // a relative path so we just check the file exists.
                 if (std.mem.startsWith(u8, link, "http")) {
-                    try http_links.append(try allocator.dupe(u8, link));
+                    try http_links.append(allocator, try allocator.dupe(u8, link));
                     continue;
                 }
 
                 // Relative links resolve from the directory of the page they're in.
-                const page_dir = std.fs.path.dirname(entry.path) orelse "";
-                try check_relative_path(io, dir, try std.fs.path.join(allocator, &.{ page_dir, link }));
+                const page_dir = std.Io.Dir.path.dirname(entry.path) orelse "";
+                const path = try std.Io.Dir.path.join(allocator, &.{ page_dir, link });
+                try checkRelativePath(io, dir, path);
             }
         },
         .directory => {},
@@ -73,7 +74,7 @@ pub fn main(init: std.process.Init) !void {
 
     var group: std.Io.Group = .init;
     for (http_links.items, failures) |url, *failure|
-        group.async(io, check_link_worker, .{ allocator, &client, url, failure });
+        group.async(io, checkLinkWorker, .{ allocator, &client, url, failure });
     try group.await(io);
 
     var failed = false;
@@ -84,7 +85,7 @@ pub fn main(init: std.process.Init) !void {
     if (failed) return error.LinksNotReachable;
 }
 
-fn check_link(client: *std.http.Client, url: []const u8) !std.http.Status {
+fn checkLink(client: *std.http.Client, url: []const u8) !std.http.Status {
     const uri = try std.Uri.parse(url);
     var request = try client.request(.HEAD, uri, .{
         .redirect_behavior = .not_allowed,
@@ -98,27 +99,26 @@ fn check_link(client: *std.http.Client, url: []const u8) !std.http.Status {
 }
 
 /// Sets `failure` to a message saying why `url` couldn't be reached, if it couldn't.
-fn check_link_worker(
+fn checkLinkWorker(
     allocator: std.mem.Allocator,
     client: *std.http.Client,
     url: []const u8,
     failure: *?[]const u8,
 ) void {
-    const status = check_link(client, url) catch |e| {
-        failure.* = std.fmt.allocPrint(allocator, "'{s}': {s}", .{ url, @errorName(e) }) catch
-            @panic("OOM");
+    const status = checkLink(client, url) catch |e| {
+        failure.* = allocator.print("'{s}': {s}", .{ url, @errorName(e) }) catch @panic("OOM");
         return;
     };
     if (status != .ok) {
-        failure.* = std.fmt.allocPrint(allocator, "'{s}': HEAD request returned {d}", .{
+        failure.* = allocator.print("'{s}': HEAD request returned {d}", .{
             url,
             @backingInt(status),
         }) catch @panic("OOM");
     }
 }
 
-fn check_relative_path(io: std.Io, dir: std.Io.Dir, link: []const u8) !void {
-    const path = link[0 .. std.mem.indexOfScalar(u8, link, '#') orelse link.len]; // drop fragment
+fn checkRelativePath(io: std.Io, dir: std.Io.Dir, link: []const u8) !void {
+    const path = link[0 .. std.mem.findScalar(u8, link, '#') orelse link.len]; // drop fragment
     dir.access(io, path, .{}) catch |e| switch (e) {
         error.FileNotFound => {
             std.debug.print("Relative link '{s}' not in prefix\n", .{path});

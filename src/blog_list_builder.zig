@@ -27,7 +27,7 @@ pub fn main(init: std.process.Init) !void {
     var index_in_path: ?[]const u8 = null;
     var index_out_path: ?[]const u8 = null;
     var feed_out_path: ?[]const u8 = null;
-    var posts = std.array_list.Managed(Post).init(arena_allocator);
+    var posts: std.ArrayList(Post) = .empty;
 
     var args = init.minimal.args.iterate();
     _ = args.next(); // skip the first argument (the executable)
@@ -57,7 +57,7 @@ pub fn main(init: std.process.Init) !void {
         if (std.mem.startsWith(u8, arg, blog_post_arg_prefix)) {
             // e.g. "--blog-post=20250705-i-like-coffee.html:{zig-cache-path}/stdout"
             const arg_value = arg[blog_post_arg_prefix.len..]; // strips --blog-post=
-            const colon_index = std.mem.indexOfScalar(u8, arg_value, ':').?;
+            const colon_index = std.mem.findScalar(u8, arg_value, ':').?;
             const link_path = arg_value[0..colon_index]; // 20250705-i-like-coffee.html
             const cache_path = arg_value[colon_index + 1 ..]; // {zig-cache-path}/stdout
 
@@ -70,18 +70,18 @@ pub fn main(init: std.process.Init) !void {
             // Find the blog post title (between <title> and </title>).
             const title_prefix = "<title>";
             const title_suffix = "</title>";
-            const title_start = std.mem.indexOf(u8, content, title_prefix).? + title_prefix.len;
-            const title_end = std.mem.indexOf(u8, content, title_suffix).?;
+            const title_start = std.mem.find(u8, content, title_prefix).? + title_prefix.len;
+            const title_end = std.mem.find(u8, content, title_suffix).?;
             const title = content[title_start..title_end];
 
             // Find the blog post publication date (between <p class="date"> and </p>).
             const date_prefix = "<p class=\"date\">";
             const date_suffix = "</p>";
-            const date_start = std.mem.indexOf(u8, content, date_prefix).? + date_prefix.len;
-            const date_end = std.mem.indexOf(u8, content[date_start..], date_suffix).? + date_start;
+            const date_start = std.mem.find(u8, content, date_prefix).? + date_prefix.len;
+            const date_end = std.mem.find(u8, content[date_start..], date_suffix).? + date_start;
             const date = content[date_start..date_end];
 
-            try posts.append(.{
+            try posts.append(arena_allocator, .{
                 .link_path = try arena_allocator.dupe(u8, link_path),
                 .title = try arena_allocator.dupe(u8, title),
                 .date = try arena_allocator.dupe(u8, date),
@@ -92,7 +92,7 @@ pub fn main(init: std.process.Init) !void {
         std.debug.panic("Unknown argument: {s}\n", .{arg});
     }
 
-    std.mem.sort(Post, posts.items, {}, reverse_chronological);
+    std.mem.sort(Post, posts.items, {}, reverseChronological);
 
     // Read the input "index.html" file.
     const index_in = try cwd.readFileAlloc(
@@ -102,7 +102,7 @@ pub fn main(init: std.process.Init) !void {
         .limited(1024 * 1024),
     );
     const placeholder = "<!-- BLOG-POSTS -->";
-    const placeholder_index = std.mem.indexOf(u8, index_in, placeholder).?;
+    const placeholder_index = std.mem.find(u8, index_in, placeholder).?;
 
     const index_out = try cwd.createFile(io, index_out_path.?, .{ .truncate = true });
     defer index_out.close(io);
@@ -113,8 +113,7 @@ pub fn main(init: std.process.Init) !void {
     // injecting the blog post list in between.
     try writer.writeAll(index_in[0..placeholder_index]);
     try writer.writeAll("<ul>\n"); // list start
-    for (posts.items) |post| try writer.writeAll(try std.fmt.allocPrint(
-        arena_allocator,
+    for (posts.items) |post| try writer.writeAll(try arena_allocator.print(
         "<li><a href=\"{s}\" target=\"_self\">{s}: {s}</a></li>",
         .{ post.link_path, post.date, post.title },
     ));
@@ -136,14 +135,12 @@ pub fn main(init: std.process.Init) !void {
         \\  <id>https://francisco.wiki/</id>
     );
     // Use most recent post's publication date for feed's last-updated.
-    try feed_out.writeStreamingAll(io, try std.fmt.allocPrint(
-        arena_allocator,
+    try feed_out.writeStreamingAll(io, try arena_allocator.print(
         "  <updated>{s}T00:00:00Z</updated>\n",
         .{posts.items[0].date},
     ));
     for (posts.items) |p| {
-        try feed_out.writeStreamingAll(io, try std.fmt.allocPrint(
-            arena_allocator,
+        try feed_out.writeStreamingAll(io, try arena_allocator.print(
             \\  <entry>
             \\    <title>{s}</title>
             \\    <link href="https://francisco.wiki/{s}"/>
@@ -160,6 +157,6 @@ pub fn main(init: std.process.Init) !void {
 // To sort reverse-chronologically we can sort reverse-alphabetically because the blog list entries
 // start the same until the part with the date (e.g. "<li><a href="20250705..."). Character values
 // increase alphabetically. I.e. 'a' < 'b'.
-fn reverse_chronological(_: void, lhs: Post, rhs: Post) bool {
+fn reverseChronological(_: void, lhs: Post, rhs: Post) bool {
     return std.mem.order(u8, lhs.date, rhs.date) == .gt;
 }

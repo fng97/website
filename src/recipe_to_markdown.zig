@@ -76,7 +76,7 @@ pub fn main(init: std.process.Init) !void {
         };
         var entries: std.ArrayList(Entry) = .empty;
         while (args.next()) |recipe_path| {
-            const basename = std.fs.path.basename(recipe_path);
+            const basename = std.Io.Dir.path.basename(recipe_path);
             try entries.append(arena, .{
                 .stem = basename[0 .. basename.len - ".zon".len],
                 .recipe = try .fromZon(arena, io, recipe_path),

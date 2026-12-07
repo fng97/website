@@ -1,4 +1,5 @@
 const std = @import("std");
+const ziglint = @import("ziglint");
 
 pub fn build(b: *std.Build) !void {
     const target = b.resolveTargetQuery(.{}); // native
@@ -14,9 +15,9 @@ pub fn build(b: *std.Build) !void {
         // We return here if the dependency hasn't been fetched. The build system will attempt to
         // fetch it and run this (the configure stage) again.
         const dependency = if (host.os.tag == .linux and host.cpu.arch == .x86_64)
-            b.lazyDependency("pandoc_linux_amd64", .{}) orelse return
+            try b.dependencyLazy("pandoc_linux_amd64", .{})
         else if (host.os.tag == .macos and host.cpu.arch == .aarch64)
-            b.lazyDependency("pandoc_macos_arm64", .{}) orelse return
+            try b.dependencyLazy("pandoc_macos_arm64", .{})
         else
             return error.PandocDependencyNotFoundForHost;
         break :pandoc_exe dependency.path("bin/pandoc");
@@ -25,9 +26,9 @@ pub fn build(b: *std.Build) !void {
     const vnu_exe = vnu_exe: {
         const host = b.graph.host.result;
         const dependency = if (host.os.tag == .linux and host.cpu.arch == .x86_64)
-            b.lazyDependency("vnu_linux_amd64", .{}) orelse return
+            try b.dependencyLazy("vnu_linux_amd64", .{})
         else if (host.os.tag == .macos and host.cpu.arch == .aarch64)
-            b.lazyDependency("vnu_macos_arm64", .{}) orelse return
+            try b.dependencyLazy("vnu_macos_arm64", .{})
         else
             return error.VnuDependencyNotFoundForHost;
         break :vnu_exe dependency.path("bin/vnu");
@@ -36,13 +37,15 @@ pub fn build(b: *std.Build) !void {
     const vale_exe = vale_exe: {
         const host = b.graph.host.result;
         const dependency = if (host.os.tag == .linux and host.cpu.arch == .x86_64)
-            b.lazyDependency("vale_linux_amd64", .{}) orelse return
+            try b.dependencyLazy("vale_linux_amd64", .{})
         else if (host.os.tag == .macos and host.cpu.arch == .aarch64)
-            b.lazyDependency("vale_macos_arm64", .{}) orelse return
+            try b.dependencyLazy("vale_macos_arm64", .{})
         else
             return error.ValeDependencyNotFoundForHost;
         break :vale_exe dependency.path("vale");
     };
+
+    const ziglint_dep = b.dependency("ziglint", .{ .optimize = .ReleaseFast });
 
     const website = b.addWriteFiles(); // output folder for website content
     install_step.dependOn(step: {
@@ -94,7 +97,8 @@ pub fn build(b: *std.Build) !void {
 
         // Process website content. Non-Markdown files are copied directly to the output. HTML is
         // generated from Markdown files using Pandoc.
-        var dir = try std.Io.Dir.cwd().openDir(io, content_path.getDisplayName(), .{ .iterate = true });
+        const content_dir = content_path.getDisplayName();
+        var dir = try std.Io.Dir.cwd().openDir(io, content_dir, .{ .iterate = true });
         defer dir.close(io);
         var walker = try dir.walk(b.allocator);
         defer walker.deinit();
@@ -106,7 +110,7 @@ pub fn build(b: *std.Build) !void {
 
             // Generate a page for each recipe. Recipes are ZON files in the "recipes" folder (e.g.
             // "recipes/dal.zon" -> "recipes/dal.html").
-            if (std.mem.eql(u8, std.fs.path.dirname(entry.path) orelse "", "recipes") and
+            if (std.mem.eql(u8, std.Io.Dir.path.dirname(entry.path) orelse "", "recipes") and
                 std.mem.endsWith(u8, filename, ".zon"))
             {
                 const recipe_run = b.addRunArtifact(recipe_to_markdown);
@@ -114,7 +118,7 @@ pub fn build(b: *std.Build) !void {
                 const stem = filename[0 .. filename.len - ".zon".len];
                 const markdown = recipe_run.addOutputFileArg(b.fmt("{s}.md", .{stem}));
 
-                const pandoc_run = pandoc_step(b, pandoc_exe, filename);
+                const pandoc_run = pandocStep(b, pandoc_exe, filename);
                 // The template's links (e.g. to the styles) are relative to the page, so recipe
                 // pages need to go up a level to the site root.
                 pandoc_run.addArg("--variable=root:../");
@@ -139,7 +143,7 @@ pub fn build(b: *std.Build) !void {
             };
 
             // Create a Pandoc step for each Markdown file to generate HTML from the Markdown.
-            const pandoc_run = pandoc_step(b, pandoc_exe, filename);
+            const pandoc_run = pandocStep(b, pandoc_exe, filename);
             if (is_blog_post) { // pass the publication date as metadata to Pandoc
                 const year = filename[0..4]; // YYYY
                 const month = filename[4..6]; // MM
@@ -166,7 +170,7 @@ pub fn build(b: *std.Build) !void {
             _ = website.addCopyFile(generated_html_path, html_filename); // copy in generated HTML
         }
 
-        const recipe_index_pandoc_run = pandoc_step(b, pandoc_exe, "recipes/index.md");
+        const recipe_index_pandoc_run = pandocStep(b, pandoc_exe, "recipes/index.md");
         recipe_index_pandoc_run.addArg("--variable=root:../");
         recipe_index_pandoc_run.addFileArg(recipe_index_markdown);
         const recipe_index_html = recipe_index_pandoc_run.captureStdOut(.{});
@@ -228,6 +232,8 @@ pub fn build(b: *std.Build) !void {
         break :step &run.step;
     });
 
+    test_step.dependOn(ziglint.addLint(b, ziglint_dep, b.pathList(&.{ "src", "build.zig" })));
+
     check_links_step.dependOn(step: {
         const exe = b.addExecutable(.{
             .name = "check_links",
@@ -248,7 +254,7 @@ pub fn build(b: *std.Build) !void {
 
 /// Creates a Pandoc step with the arguments common to all pages. Callers add the input file, then
 /// capture the generated HTML from stdout.
-fn pandoc_step(b: *std.Build, pandoc_exe: std.Build.LazyPath, name: []const u8) *std.Build.Step.Run {
+fn pandocStep(b: *std.Build, pandoc_exe: std.Build.LazyPath, name: []const u8) *std.Build.Step.Run {
     const run = std.Build.Step.Run.create(b, b.fmt("pandoc: {s}", .{name}));
     run.addFileArg(pandoc_exe);
     run.addArgs(&.{
