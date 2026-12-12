@@ -78,6 +78,7 @@ code {
 pre code,
 pre code.sourceCode {
   display: block;
+  white-space: pre;
   padding: 1em;
   overflow-x: auto;
 }
