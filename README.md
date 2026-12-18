@@ -11,7 +11,5 @@ build system.
 Generate and validate the website with `zig build test`, and lint the Zig sources with
 `zig build lint`.
 
-Run both before each commit with `git config core.hooksPath .githooks`.
-
 [tigerbeetle-ssg]:
   https://tigerbeetle.com/blog/2025-02-27-why-we-designed-tigerbeetles-docs-from-scratch/
