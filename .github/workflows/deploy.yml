@@ -18,8 +18,8 @@ jobs:
       - uses: mlugg/setup-zig@v2.2.1
         with:
           version: "0.17.0"
-      - name: "Build website and run tests" # installed to ./zig-out
-        run: zig build test
+      - name: "Build website, run tests, and lint" # installed to ./zig-out
+        run: zig build test lint
       - uses: actions/upload-pages-artifact@v3.0.1
         with:
           path: zig-out

@@ -1,5 +1,4 @@
 const std = @import("std");
-const ziglint = @import("ziglint");
 
 pub fn build(b: *std.Build) !void {
     const target = b.resolveTargetQuery(.{}); // native
@@ -8,6 +7,7 @@ pub fn build(b: *std.Build) !void {
 
     const install_step = b.getInstallStep(); // website installed here
     const test_step = b.step("test", "Run tests");
+    const lint_step = b.step("lint", "Lint the Zig sources");
     const check_links_step =
         b.step("check-links", "Check all links in generated HTML");
 
@@ -49,8 +49,6 @@ pub fn build(b: *std.Build) !void {
             return error.ValeDependencyNotFoundForHost;
         break :vale_exe dependency.path("vale");
     };
-
-    const ziglint_dep = b.dependency("ziglint", .{ .optimize = .ReleaseFast });
 
     const website = b.addWriteFiles(); // output folder for website content
     install_step.dependOn(step: {
@@ -275,9 +273,20 @@ pub fn build(b: *std.Build) !void {
         break :step &run.step;
     });
 
-    test_step.dependOn(blk: {
-        const paths = b.pathList(&.{ "src", "build.zig" });
-        break :blk ziglint.addLint(b, ziglint_dep, paths);
+    lint_step.dependOn(step: {
+        const host = b.graph.host.result;
+        const dependency = if (host.os.tag == .linux and
+            host.cpu.arch == .x86_64)
+            try b.dependencyLazy("ziglint_linux_amd64", .{})
+        else if (host.os.tag == .macos and host.cpu.arch == .aarch64)
+            try b.dependencyLazy("ziglint_macos_arm64", .{})
+        else
+            return error.ZiglintDependencyNotFoundForHost;
+        const run = std.Build.Step.Run.create(b, "ziglint");
+        run.addFileArg(dependency.path("ziglint"));
+        run.setCwd(b.path("."));
+        run.has_side_effects = true;
+        break :step &run.step;
     });
 
     check_links_step.dependOn(step: {

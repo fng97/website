@@ -8,7 +8,8 @@ The site is built using the [Zig](https://ziglang.org) build system and [Pandoc]
 [Vale](https://vale.sh), using British English spelling. All dependencies are managed by the Zig
 build system.
 
-Generate and validate the website with `zig build test`.
+Generate and validate the website with `zig build test`, and lint the Zig sources with
+`zig build lint`.
 
 [tigerbeetle-ssg]:
   https://tigerbeetle.com/blog/2025-02-27-why-we-designed-tigerbeetles-docs-from-scratch/
