@@ -1,4 +1,5 @@
 const std = @import("std");
+
 const html_dir = @import("options").html_dir;
 
 pub fn main(init: std.process.Init) !void {
