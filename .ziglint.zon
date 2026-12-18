@@ -3,6 +3,6 @@
     .rules = .{
         .Z003 = .{ .enabled = false },
         .Z017 = .{ .enabled = false },
-        .Z024 = .{ .max_length = 80 },
+        .Z024 = .{ .max_length = 100 },
     },
 }
