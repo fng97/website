@@ -12,6 +12,7 @@
 - Carl Cook: [When a Microsecond is an Eternity][cc0]
 - Chris Burnell: [HTML Can Do That][cb0]
 - Cl&eacute;ment Gr&eacute;goire: [Spinning around: Please don't!][cg0]
+- David &Aacute;lvarez Rosa: [Exploring CPU Caches][dar2]
 - David &Aacute;lvarez Rosa: [Optimizing a Spin-Lock][dar0]
 - David &Aacute;lvarez Rosa: [Tuning a Server for Benchmarking][dar1]
 - Fabien Sanglard: [Driving Compilers][fs0]
@@ -20,7 +21,8 @@
 - Jeff Pele: [Real-time Software On Linux: How Hard Can It Be?][jp0]
 - Joran Dirk Greef: [Mission-Critical][jg1]
 - Joran Dirk Greef: [TigerStyle!][jg0]
-- Julia Evans and Kamal Marhubi: [Do you know how much your computer can do in a second?][je0]
+- Julia Evans and Kamal Marhubi:
+  [Do you know how much your computer can do in a second?][je0]
 - Lalit Maganti: [Perfetto: Swiss Army Knife for Linux Client Tracing][ll0]
 - Matklad: [Mechanical Habits][mk0]
 - Matklad: [Finding Bugs][mk1]
@@ -31,7 +33,8 @@
 - Tristan Hume: [All my favorite tracing tools][th0]
 - Will Wilson: [Swarm Testing at Papers We Love SF March 2026][ww3]
 - Will Wilson: [Testing Distributed Systems with Deterministic Simulation][ww0]
-- Will Wilson: [Testing a Single-Node, Single Threaded, Distributed System Written in 1985][ww1]
+- Will Wilson:
+  [Testing a Single-Node, Single Threaded, Distributed System Written in 1985][ww1]
 - Will Wilson: [Why Testing Is Hard and How to Fix It][ww2]
 
 [ad0]: https://pages.cs.wisc.edu/~remzi/OSTEP/
@@ -48,6 +51,7 @@
 [cg0]: https://www.siliceum.com/en/blog/post/spinning-around/
 [dar0]: https://david.alvarezrosa.com/posts/optimizing-a-spin-lock/
 [dar1]: https://david.alvarezrosa.com/posts/tuning-a-server-for-benchmarking/
+[dar2]: https://david.alvarezrosa.com/posts/exploring-cpu-caches/
 [fs0]: https://fabiensanglard.net/dc/index.php
 [fs1]: https://fabiensanglard.net/floating_point_visually_explained/index.html
 [jb0]: https://www.scattered-thoughts.net/writing/reflections-on-a-decade-of-coding
