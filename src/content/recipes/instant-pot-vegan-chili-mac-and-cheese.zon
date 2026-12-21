@@ -1,0 +1,100 @@
+.{
+    .name = "Instant Pot Vegan Chili Mac and Cheese",
+    .source = "https://healthiersteps.com/instant-pot-vegan-chili-mac-and-cheese/",
+    .servings = 6,
+    .prep_time = 10,
+    .cook_time = 21,
+    .ingredients = .{
+        .{
+            .ingredient = "olive oil",
+            .amount = .{ .quantity = 2, .unit = .tbsp },
+        },
+        .{
+            .ingredient = "small onion",
+            .amount = .{ .quantity = 1 },
+            .note = "finely chopped",
+        },
+        .{
+            .ingredient = "cloves of garlic",
+            .amount = .{ .quantity = 3 },
+            .note = "minced",
+        },
+        .{
+            .ingredient = "medium red bell pepper",
+            .amount = .{ .quantity = 0.5 },
+            .note = "chopped",
+        },
+        .{
+            .ingredient = "vegan mince crumbles",
+            .amount = .{ .quantity = 60, .unit = .g },
+            .note = "optional",
+        },
+        .{
+            .ingredient = "chili powder",
+            .amount = .{ .quantity = 1, .unit = .tsp },
+            .note = "or 1/4 to 1/2 tsp cayenne pepper",
+        },
+        .{
+            .ingredient = "cumin",
+            .amount = .{ .quantity = 1, .unit = .tsp },
+        },
+        .{
+            .ingredient = "paprika",
+            .amount = .{ .quantity = 1, .unit = .tsp },
+        },
+        .{
+            .ingredient = "smoked paprika",
+            .amount = .{ .quantity = 0.5, .unit = .tsp },
+        },
+        .{
+            .ingredient = "dried oregano",
+            .amount = .{ .quantity = 0.5, .unit = .tsp },
+        },
+        .{
+            .ingredient = "salt",
+            .amount = .{ .quantity = 1.5, .unit = .tsp },
+        },
+        .{
+            .ingredient = "diced tomatoes",
+            .amount = .{ .quantity = 1, .unit = .tin },
+            .note = "400g",
+        },
+        .{
+            .ingredient = "tomato paste",
+            .amount = .{ .quantity = 2, .unit = .tbsp },
+        },
+        .{
+            .ingredient = "kidney beans",
+            .amount = .{ .quantity = 1, .unit = .tin },
+            .note = "400g",
+        },
+        .{
+            .ingredient = "dry elbow macaroni",
+            .amount = .{ .quantity = 225, .unit = .g },
+        },
+        .{
+            .ingredient = "vegetable broth",
+            .amount = .{ .quantity = 480, .unit = .mL },
+        },
+        .{
+            .ingredient = "shredded vegan cheese",
+            .amount = .{ .quantity = 100, .unit = .g },
+        },
+    },
+    .instructions = .{
+        \\Heat the oil in the Instant Pot on the saute function. Cook the onion until soft, then add
+        \\the garlic and bell pepper and cook until fragrant. If using the vegan crumbles, add them
+        \\and brown for about 3 minutes.
+        ,
+        \\Stir in the chili powder, cumin, both paprikas, oregano and salt until fragrant. Add the
+        \\tomatoes, tomato paste, kidney beans, macaroni and broth.
+        ,
+        \\Turn off the saute function and seal the lid. Pressure cook on high (manual) for 4
+        \\minutes.
+        ,
+        \\Quick release the pressure, laying a damp towel over the valve.
+        ,
+        \\Remove the lid, stir in the vegan cheese and serve.
+        ,
+    },
+}

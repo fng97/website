@@ -1,0 +1,96 @@
+.{
+    .name = "Instant Pot Lentil Soup",
+    .source = "https://rainbowplantlife.com/instant-pot-lentil-soup/",
+    .servings = 4,
+    .prep_time = 15,
+    .cook_time = 45,
+    .ingredients = .{
+        .{
+            .ingredient = "extra virgin olive oil",
+            .amount = .{ .quantity = 2, .unit = .tbsp },
+        },
+        .{
+            .ingredient = "large yellow onion",
+            .amount = .{ .quantity = 1 },
+            .note = "finely diced",
+        },
+        .{
+            .ingredient = "medium carrots",
+            .amount = .{ .quantity = 3 },
+            .note = "diced",
+        },
+        .{
+            .ingredient = "cloves of garlic",
+            .amount = .{ .quantity = 6 },
+            .note = "minced",
+        },
+        .{
+            .ingredient = "vegetable broth",
+            .amount = .{ .quantity = 1, .unit = .L },
+            .note = "low sodium, plus more to thin if needed",
+        },
+        .{
+            .ingredient = "baby potatoes",
+            .amount = .{ .quantity = 500, .unit = .g },
+            .note = "quartered, skin on, or larger potatoes cut into small pieces",
+        },
+        .{
+            .ingredient = "french green lentils",
+            .amount = .{ .quantity = 300, .unit = .g },
+            .note = "puy lentils",
+        },
+        .{
+            .ingredient = "bay leaves",
+            .amount = .{ .quantity = 2 },
+            .note = "for the bouquet garni",
+        },
+        .{
+            .ingredient = "fresh herbs",
+            .note = "a few sprigs each of flat-leaf parsley, rosemary, sage and thyme, for the bouquet garni. Any two or three work, oregano can replace sage or rosemary",
+        },
+        .{
+            .ingredient = "whole peeled tomatoes",
+            .amount = .{ .quantity = 1, .unit = .tin },
+            .note = "800g, crushed by hand",
+        },
+        .{
+            .ingredient = "kosher salt",
+            .amount = .{ .quantity = 1.5, .unit = .tsp },
+            .note = "plus a pinch each for the onion and carrots",
+        },
+        .{
+            .ingredient = "black pepper",
+            .note = "freshly cracked, to taste",
+        },
+        .{
+            .ingredient = "dijon mustard",
+            .amount = .{ .quantity = 0.5, .unit = .tsp },
+        },
+        .{
+            .ingredient = "aged balsamic vinegar",
+            .amount = .{ .quantity = 2, .unit = .tsp },
+            .note = "or 1 tsp red wine or sherry vinegar plus a pinch of sugar",
+        },
+    },
+    .instructions = .{
+        \\Tie the bay leaves and herb sprigs together with kitchen twine to make a bouquet garni.
+        ,
+        \\Heat the olive oil in the Instant Pot on the saute function. Add the onion and a pinch of
+        \\salt and cook for 6 to 8 minutes, until soft and golden.
+        ,
+        \\Add the carrots, garlic, a pinch of salt and some pepper. Cook for about 3 minutes.
+        ,
+        \\Add a splash of broth to deglaze, scraping up any browned bits. Add the rest of the
+        \\broth, the lentils, potatoes, bouquet garni, 1 1/2 tsp salt and some pepper. Stir gently.
+        ,
+        \\Pour the crushed tomatoes and their juices over the top without stirring (this prevents
+        \\the BURN notice). Seal the lid with the vent in the sealing position.
+        ,
+        \\Pressure cook on high for 12 minutes. Let the pressure release naturally for 10 minutes,
+        \\then release the rest manually.
+        ,
+        \\Remove the bouquet garni. Stir in the Dijon and balsamic vinegar, then season to taste
+        \\with salt and pepper. Add a splash of broth if you'd like it thinner.
+        ,
+    },
+}
