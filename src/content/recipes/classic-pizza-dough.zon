@@ -1,0 +1,66 @@
+.{
+    .name = "Classic Pizza Dough",
+    .source = "https://uk.ooni.com/blogs/recipes/classic-pizza-dough",
+    .servings = 4,
+    .prep_time = 30,
+    .cook_time = 8,
+    .ingredients = .{
+        .{
+            .ingredient = "00 flour",
+            .amount = .{ .quantity = 600, .unit = .g },
+            .note = "plus extra for dusting",
+        },
+        .{
+            .ingredient = "lukewarm water",
+            .amount = .{ .quantity = 360, .unit = .g },
+        },
+        .{
+            .ingredient = "sugar",
+            .amount = .{ .quantity = 15, .unit = .g },
+            .note = "omit if baking in the Ooni",
+        },
+        .{
+            .ingredient = "sea salt",
+            .amount = .{ .quantity = 12, .unit = .g },
+        },
+        .{
+            .ingredient = "extra virgin olive oil",
+            .amount = .{ .quantity = 30, .unit = .g },
+            .note = "omit if baking in the Ooni",
+        },
+        .{
+            .ingredient = "instant dried yeast",
+            .amount = .{ .quantity = 1.5, .unit = .g },
+        },
+    },
+    .instructions = .{
+        \\Whisk the water, sugar and yeast together in a large bowl until dissolved. Stir in the
+        \\olive oil. (If baking in the Ooni, leave out the sugar and oil.)
+        ,
+        \\Mix the flour and salt in a separate bowl, then add the water to it.
+        \\
+        \\Stand mixer: mix on low with a dough hook for 5 to 10 minutes, until firm, smooth and
+        \\elastic.
+        \\
+        \\By hand: stir with a wooden spoon, then knead on a floured surface for 10 minutes.
+        ,
+        \\Put the dough in a lightly oiled container, cover and leave in the fridge overnight.
+        ,
+        \\Take the dough out of the fridge and leave it at room temperature for 1 hour.
+        ,
+        \\Divide into 4 equal pieces (about 250g each) and roll each into a smooth ball. Cover and
+        \\leave at room temperature for 2 to 3 hours before rolling out the first pizza. The balls
+        \\can also be bagged and frozen at this stage.
+        ,
+        \\Flatten a ball into a disc with your fingertips, then roll or stretch it out into a
+        \\circle. Lightly flour a pizza peel and lay the base on it, pinching any small holes
+        \\closed. Add your toppings.
+        ,
+        \\Indoors: Preheat the oven as hot as it gets for at least 45 minutes. Bake at max temp 
+        \\until the crust is golden brown and the toppings are cooked.
+        \\
+        \\Ooni: slide the pizza into the hot oven and cook for 1 to 2 minutes, turning every 20
+        \\seconds so it cooks evenly.
+        ,
+    },
+}
